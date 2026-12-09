@@ -10,11 +10,21 @@ public sealed partial class ShootingTarget
             return false;
         }
 
-        float penetrationRatio = part.Definition.armor <= 0f
+        float effectiveArmor = Mathf.Max(0f, part.Definition.armor);
+        if (part.Definition.armorDegradesWithHealth && part.Definition.takesDamage)
+        {
+            float maximumPartHealth = Mathf.Max(0f, part.Definition.health);
+            float condition = maximumPartHealth > 0f
+                ? Mathf.Clamp01(part.CurrentHealth / maximumPartHealth)
+                : 0f;
+            effectiveArmor *= condition;
+        }
+
+        float penetrationRatio = effectiveArmor <= 0f
             ? 1f
-            : Mathf.Clamp01((ammo.penetration + 1f) / (part.Definition.armor + 1f));
-        bool armorBlocked = part.Definition.armor > 0f && ammo.penetration <= part.Definition.armor;
-        if (!part.Definition.takesDamage)
+            : Mathf.Clamp01((ammo.penetration + 1f) / (effectiveArmor + 1f));
+        bool armorBlocked = effectiveArmor > 0f && ammo.penetration <= effectiveArmor;
+        if (!part.Definition.takesDamage && !part.Definition.armorOnly)
         {
             FlashPart(part, armorBlocked ? Color.white : Color.red);
             return true;
@@ -58,9 +68,29 @@ public sealed partial class ShootingTarget
     private float ApplyDamage(TargetPartState part, float damage)
     {
         float incomingDamage = Mathf.Max(0f, damage);
+        if (part.Definition.armorOnly && !part.Definition.takesDamage)
+        {
+            totalCurrentHealth = Mathf.Max(0f, totalCurrentHealth - incomingDamage);
+            return incomingDamage;
+        }
+
         bool partWasAlreadyBroken = part.CurrentHealth <= 0f;
         float appliedPartDamage = Mathf.Min(incomingDamage, part.CurrentHealth);
         part.CurrentHealth -= appliedPartDamage;
+        if (!partWasAlreadyBroken && part.CurrentHealth <= 0f && part.Definition.disableOnDestroy)
+        {
+            SetPartVisible(part, false);
+        }
+        if (!partWasAlreadyBroken && part.CurrentHealth <= 0f && part.Definition.explodeOnDestroy)
+        {
+            TriggerPartExplosion(part);
+        }
+
+        if (part.Definition.partOnlyDamage)
+        {
+            return 0f;
+        }
+
         float healthPoolDamage = part.Definition.lethalPart
             ? incomingDamage
                 * Mathf.Max(0f, part.Definition.lethalDamageMultiplier)
@@ -68,6 +98,100 @@ public sealed partial class ShootingTarget
             : appliedPartDamage;
         totalCurrentHealth = Mathf.Max(0f, totalCurrentHealth - healthPoolDamage);
         return healthPoolDamage;
+    }
+
+    private static void SetPartVisible(TargetPartState part, bool visible)
+    {
+        foreach (Renderer renderer in part.Renderers)
+        {
+            if (renderer != null) renderer.enabled = visible;
+        }
+
+        foreach (Collider collider in part.Colliders)
+        {
+            if (collider != null) collider.enabled = visible;
+        }
+    }
+
+    private void TriggerPartExplosion(TargetPartState part)
+    {
+        if (part.ExplosionTriggered)
+        {
+            return;
+        }
+
+        part.ExplosionTriggered = true;
+        float radius = Mathf.Max(0f, part.Definition.explosionRadius);
+        Vector3 position = transform.position;
+        if (part.Renderers.Count > 0)
+        {
+            Bounds bounds = default;
+            bool hasBounds = false;
+            foreach (Renderer renderer in part.Renderers)
+            {
+                if (renderer == null) continue;
+                if (!hasBounds) { bounds = renderer.bounds; hasBounds = true; }
+                else bounds.Encapsulate(renderer.bounds);
+            }
+            if (hasBounds) position = bounds.center;
+        }
+
+        CreateExplosionEffect(position, radius);
+        if (radius <= 0f || part.Definition.explosionDamage <= 0f)
+        {
+            return;
+        }
+
+        Collider[] colliders = Physics.OverlapSphere(position, radius);
+        Dictionary<PlayerVitals, float> closestDistances = new Dictionary<PlayerVitals, float>();
+        foreach (Collider collider in colliders)
+        {
+            if (collider == null) continue;
+            PlayerVitals vitals = collider.GetComponentInParent<PlayerVitals>();
+            if (vitals == null || vitals.IsDead) continue;
+            float distance = Vector3.Distance(position, collider.ClosestPoint(position));
+            if (!closestDistances.TryGetValue(vitals, out float previousDistance) || distance < previousDistance)
+            {
+                closestDistances[vitals] = distance;
+            }
+        }
+
+        foreach (KeyValuePair<PlayerVitals, float> entry in closestDistances)
+        {
+            float falloff = Mathf.Clamp01(1f - entry.Value / radius);
+            entry.Key.Damage(part.Definition.explosionDamage * falloff);
+        }
+    }
+
+    private static void CreateExplosionEffect(Vector3 position, float radius)
+    {
+        GameObject effectObject = new GameObject("Target Part Explosion");
+        effectObject.transform.position = position;
+        ParticleSystem particles = effectObject.AddComponent<ParticleSystem>();
+        ParticleSystem.MainModule main = particles.main;
+        main.duration = 0.35f;
+        main.loop = false;
+        main.startLifetime = 0.45f;
+        main.startSpeed = Mathf.Max(1f, radius * 1.4f);
+        main.startSize = Mathf.Max(0.18f, radius * 0.16f);
+        main.startColor = new Color(1f, 0.42f, 0.08f, 0.9f);
+        main.maxParticles = 48;
+        ParticleSystem.EmissionModule emission = particles.emission;
+        emission.rateOverTime = 0f;
+        emission.SetBursts(new[] { new ParticleSystem.Burst(0f, 32) });
+        ParticleSystem.ShapeModule shape = particles.shape;
+        shape.shapeType = ParticleSystemShapeType.Sphere;
+        shape.radius = Mathf.Max(0.1f, radius * 0.18f);
+
+        ParticleSystemRenderer particleRenderer = effectObject.GetComponent<ParticleSystemRenderer>();
+        Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit")
+            ?? Shader.Find("Particles/Standard Unlit")
+            ?? Shader.Find("Sprites/Default");
+        Material material = shader != null ? new Material(shader) : null;
+        if (material != null) particleRenderer.material = material;
+        particles.Play();
+        Object.Destroy(effectObject, 1.5f);
+        if (material != null) Object.Destroy(material, 1.5f);
     }
 
     private float ApplyCriticalDamage(TargetPartState sourcePart, float impactDamage, List<DamageChainHit> chainHits)

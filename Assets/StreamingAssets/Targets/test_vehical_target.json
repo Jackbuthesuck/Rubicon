@@ -1,217 +1,316 @@
-{
-    "id": "test_vehical_target",
-    "displayName": "Test Vehical Target",
-    "totalHealth": 100.0,
-    "stamina": -1.0,
-    "parts": [
-        {
-            "id": "barrel",
-            "displayName": "Barrel",
-            "colliderNames": [
-                "Barrel"
-            ],
-            "takesDamage": true,
-            "damageMultiplier": 1.0,
-            "criticalDamageTarget": "thorax",
-            "criticalDamageMultiplier": 0.0,
-            "blackedPartDamageMultiplier": 0.5,
-            "blackedPartSpreadMultiplier": 1.0,
-            "blackedPartSpreadTargets": [],
-            "lethalPart": false,
-            "lethalDamageMultiplier": 1.0,
-            "blackedLethalDamageMultiplier": 1.0,
-            "health": 100.0,
-            "armor": 0.0
-        },
-        {
-            "id": "engine_block",
-            "displayName": "Engine Block",
-            "colliderNames": [
-                "Engine Block"
-            ],
-            "takesDamage": true,
-            "damageMultiplier": 1.0,
-            "criticalDamageTarget": "thorax",
-            "criticalDamageMultiplier": 0.0,
-            "blackedPartDamageMultiplier": 0.5,
-            "blackedPartSpreadMultiplier": 1.0,
-            "blackedPartSpreadTargets": [],
-            "lethalPart": false,
-            "lethalDamageMultiplier": 1.0,
-            "blackedLethalDamageMultiplier": 1.0,
-            "health": 100.0,
-            "armor": 0.0
-        },
-        {
-            "id": "fuel_tank_l",
-            "displayName": "Fuel Tank L",
-            "colliderNames": [
-                "Fuel Tank L"
-            ],
-            "takesDamage": true,
-            "damageMultiplier": 1.0,
-            "criticalDamageTarget": "thorax",
-            "criticalDamageMultiplier": 0.0,
-            "blackedPartDamageMultiplier": 0.5,
-            "blackedPartSpreadMultiplier": 1.0,
-            "blackedPartSpreadTargets": [],
-            "lethalPart": false,
-            "lethalDamageMultiplier": 1.0,
-            "blackedLethalDamageMultiplier": 1.0,
-            "health": 100.0,
-            "armor": 0.0
-        },
-        {
-            "id": "fuel_tank_r",
-            "displayName": "Fuel Tank R",
-            "colliderNames": [
-                "Fuel Tank R"
-            ],
-            "takesDamage": true,
-            "damageMultiplier": 1.0,
-            "criticalDamageTarget": "thorax",
-            "criticalDamageMultiplier": 0.0,
-            "blackedPartDamageMultiplier": 0.5,
-            "blackedPartSpreadMultiplier": 1.0,
-            "blackedPartSpreadTargets": [],
-            "lethalPart": false,
-            "lethalDamageMultiplier": 1.0,
-            "blackedLethalDamageMultiplier": 1.0,
-            "health": 100.0,
-            "armor": 0.0
-        },
-        {
-            "id": "lower_body",
-            "displayName": "Lower Body",
-            "colliderNames": [
-                "Lower Body"
-            ],
-            "takesDamage": true,
-            "damageMultiplier": 1.0,
-            "criticalDamageTarget": "thorax",
-            "criticalDamageMultiplier": 0.0,
-            "blackedPartDamageMultiplier": 0.5,
-            "blackedPartSpreadMultiplier": 1.0,
-            "blackedPartSpreadTargets": [],
-            "lethalPart": false,
-            "lethalDamageMultiplier": 1.0,
-            "blackedLethalDamageMultiplier": 1.0,
-            "health": 100.0,
-            "armor": 0.0
-        },
-        {
-            "id": "turret_head",
-            "displayName": "Turret Head",
-            "colliderNames": [
-                "Turret Head"
-            ],
-            "takesDamage": true,
-            "damageMultiplier": 1.0,
-            "criticalDamageTarget": "thorax",
-            "criticalDamageMultiplier": 0.0,
-            "blackedPartDamageMultiplier": 0.5,
-            "blackedPartSpreadMultiplier": 1.0,
-            "blackedPartSpreadTargets": [],
-            "lethalPart": false,
-            "lethalDamageMultiplier": 1.0,
-            "blackedLethalDamageMultiplier": 1.0,
-            "health": 100.0,
-            "armor": 0.0
-        },
-        {
-            "id": "turret_ring",
-            "displayName": "Turret Ring",
-            "colliderNames": [
-                "Turret Ring"
-            ],
-            "takesDamage": true,
-            "damageMultiplier": 1.0,
-            "criticalDamageTarget": "thorax",
-            "criticalDamageMultiplier": 0.0,
-            "blackedPartDamageMultiplier": 0.5,
-            "blackedPartSpreadMultiplier": 1.0,
-            "blackedPartSpreadTargets": [],
-            "lethalPart": false,
-            "lethalDamageMultiplier": 1.0,
-            "blackedLethalDamageMultiplier": 1.0,
-            "health": 100.0,
-            "armor": 0.0
-        },
-        {
-            "id": "wheel_bl",
-            "displayName": "Wheel BL",
-            "colliderNames": [
-                "Wheel BL"
-            ],
-            "takesDamage": true,
-            "damageMultiplier": 1.0,
-            "criticalDamageTarget": "thorax",
-            "criticalDamageMultiplier": 0.0,
-            "blackedPartDamageMultiplier": 0.5,
-            "blackedPartSpreadMultiplier": 1.0,
-            "blackedPartSpreadTargets": [],
-            "lethalPart": false,
-            "lethalDamageMultiplier": 1.0,
-            "blackedLethalDamageMultiplier": 1.0,
-            "health": 100.0,
-            "armor": 0.0
-        },
-        {
-            "id": "wheel_br",
-            "displayName": "Wheel BR",
-            "colliderNames": [
-                "Wheel BR"
-            ],
-            "takesDamage": true,
-            "damageMultiplier": 1.0,
-            "criticalDamageTarget": "thorax",
-            "criticalDamageMultiplier": 0.0,
-            "blackedPartDamageMultiplier": 0.5,
-            "blackedPartSpreadMultiplier": 1.0,
-            "blackedPartSpreadTargets": [],
-            "lethalPart": false,
-            "lethalDamageMultiplier": 1.0,
-            "blackedLethalDamageMultiplier": 1.0,
-            "health": 100.0,
-            "armor": 0.0
-        },
-        {
-            "id": "wheel_fl",
-            "displayName": "Wheel FL",
-            "colliderNames": [
-                "Wheel FL"
-            ],
-            "takesDamage": true,
-            "damageMultiplier": 1.0,
-            "criticalDamageTarget": "thorax",
-            "criticalDamageMultiplier": 0.0,
-            "blackedPartDamageMultiplier": 0.5,
-            "blackedPartSpreadMultiplier": 1.0,
-            "blackedPartSpreadTargets": [],
-            "lethalPart": false,
-            "lethalDamageMultiplier": 1.0,
-            "blackedLethalDamageMultiplier": 1.0,
-            "health": 100.0,
-            "armor": 0.0
-        },
-        {
-            "id": "wheel_fr",
-            "displayName": "Wheel FR",
-            "colliderNames": [
-                "Wheel FR"
-            ],
-            "takesDamage": true,
-            "damageMultiplier": 1.0,
-            "criticalDamageTarget": "thorax",
-            "criticalDamageMultiplier": 0.0,
-            "blackedPartDamageMultiplier": 0.5,
-            "blackedPartSpreadMultiplier": 1.0,
-            "blackedPartSpreadTargets": [],
-            "lethalPart": false,
-            "lethalDamageMultiplier": 1.0,
-            "blackedLethalDamageMultiplier": 1.0,
-            "health": 100.0,
-            "armor": 0.0
-        }
-    ]
+﻿{
+    "id":  "test_vehical_target",
+    "displayName":  "Test Vehical Target",
+    "totalHealth":  1800,
+    "stamina":  -1.0,
+    "parts":  [
+                  {
+                      "id":  "barrel",
+                      "displayName":  "Barrel",
+                      "colliderNames":  [
+                                            "Barrel"
+                                        ],
+                      "takesDamage":  true,
+                      "damageMultiplier":  1,
+                      "criticalDamageTarget":  "",
+                      "criticalDamageMultiplier":  0,
+                      "blackedPartDamageMultiplier":  0.5,
+                      "blackedPartSpreadMultiplier":  1,
+                      "blackedPartSpreadTargets":  [
+
+                                                   ],
+                      "lethalPart":  false,
+                      "lethalDamageMultiplier":  1,
+                      "blackedLethalDamageMultiplier":  1,
+                      "health":  80,
+                      "armor":  8,
+                      "explodeOnDestroy":  false,
+                      "explosionDamage":  0,
+                      "explosionRadius":  0,
+                      "armorOnly":  false,
+                      "armorDegradesWithHealth":  false,
+                      "disableOnDestroy":  false,
+                      "partOnlyDamage":  false
+                  },
+                  {
+                      "id":  "engine_block",
+                      "displayName":  "Engine Block",
+                      "colliderNames":  [
+                                            "Engine Block"
+                                        ],
+                      "takesDamage":  true,
+                      "damageMultiplier":  1,
+                      "criticalDamageTarget":  "",
+                      "criticalDamageMultiplier":  0,
+                      "blackedPartDamageMultiplier":  0.5,
+                      "blackedPartSpreadMultiplier":  1,
+                      "blackedPartSpreadTargets":  [
+
+                                                   ],
+                      "lethalPart":  false,
+                      "lethalDamageMultiplier":  1,
+                      "blackedLethalDamageMultiplier":  1,
+                      "health":  360,
+                      "armor":  42,
+                      "explodeOnDestroy":  false,
+                      "explosionDamage":  0,
+                      "explosionRadius":  0,
+                      "armorOnly":  false,
+                      "armorDegradesWithHealth":  true,
+                      "disableOnDestroy":  false,
+                      "partOnlyDamage":  false
+                  },
+                  {
+                      "id":  "fuel_tank_l",
+                      "displayName":  "Fuel Tank L",
+                      "colliderNames":  [
+                                            "Fuel Tank L"
+                                        ],
+                      "takesDamage":  true,
+                      "damageMultiplier":  1,
+                      "criticalDamageTarget":  "",
+                      "criticalDamageMultiplier":  0,
+                      "blackedPartDamageMultiplier":  0.5,
+                      "blackedPartSpreadMultiplier":  1,
+                      "blackedPartSpreadTargets":  [
+
+                                                   ],
+                      "lethalPart":  false,
+                      "lethalDamageMultiplier":  1,
+                      "blackedLethalDamageMultiplier":  1,
+                      "health":  120,
+                      "armor":  10,
+                      "explodeOnDestroy":  true,
+                      "explosionDamage":  65,
+                      "explosionRadius":  5,
+                      "armorOnly":  false,
+                      "armorDegradesWithHealth":  false,
+                      "disableOnDestroy":  false,
+                      "partOnlyDamage":  false
+                  },
+                  {
+                      "id":  "fuel_tank_r",
+                      "displayName":  "Fuel Tank R",
+                      "colliderNames":  [
+                                            "Fuel Tank R"
+                                        ],
+                      "takesDamage":  true,
+                      "damageMultiplier":  1,
+                      "criticalDamageTarget":  "",
+                      "criticalDamageMultiplier":  0,
+                      "blackedPartDamageMultiplier":  0.5,
+                      "blackedPartSpreadMultiplier":  1,
+                      "blackedPartSpreadTargets":  [
+
+                                                   ],
+                      "lethalPart":  false,
+                      "lethalDamageMultiplier":  1,
+                      "blackedLethalDamageMultiplier":  1,
+                      "health":  120,
+                      "armor":  10,
+                      "explodeOnDestroy":  true,
+                      "explosionDamage":  65,
+                      "explosionRadius":  5,
+                      "armorOnly":  false,
+                      "armorDegradesWithHealth":  false,
+                      "disableOnDestroy":  false,
+                      "partOnlyDamage":  false
+                  },
+                  {
+                      "id":  "lower_body",
+                      "displayName":  "Lower Body",
+                      "colliderNames":  [
+                                            "Lower Body"
+                                        ],
+                      "takesDamage":  false,
+                      "damageMultiplier":  1,
+                      "criticalDamageTarget":  "",
+                      "criticalDamageMultiplier":  0,
+                      "blackedPartDamageMultiplier":  0.5,
+                      "blackedPartSpreadMultiplier":  1,
+                      "blackedPartSpreadTargets":  [
+
+                                                   ],
+                      "lethalPart":  false,
+                      "lethalDamageMultiplier":  1,
+                      "blackedLethalDamageMultiplier":  1,
+                      "health":  520,
+                      "armor":  38,
+                      "explodeOnDestroy":  false,
+                      "explosionDamage":  0,
+                      "explosionRadius":  0,
+                      "armorOnly":  true,
+                      "armorDegradesWithHealth":  false,
+                      "disableOnDestroy":  false,
+                      "partOnlyDamage":  false
+                  },
+                  {
+                      "id":  "turret_head",
+                      "displayName":  "Turret Head",
+                      "colliderNames":  [
+                                            "Turret Head"
+                                        ],
+                      "takesDamage":  true,
+                      "damageMultiplier":  1,
+                      "criticalDamageTarget":  "",
+                      "criticalDamageMultiplier":  0,
+                      "blackedPartDamageMultiplier":  0.5,
+                      "blackedPartSpreadMultiplier":  1,
+                      "blackedPartSpreadTargets":  [
+
+                                                   ],
+                      "lethalPart":  false,
+                      "lethalDamageMultiplier":  1,
+                      "blackedLethalDamageMultiplier":  1,
+                      "health":  230,
+                      "armor":  22,
+                      "explodeOnDestroy":  false,
+                      "explosionDamage":  0,
+                      "explosionRadius":  0,
+                      "armorOnly":  false,
+                      "armorDegradesWithHealth":  false,
+                      "disableOnDestroy":  false,
+                      "partOnlyDamage":  false
+                  },
+                  {
+                      "id":  "turret_ring",
+                      "displayName":  "Turret Ring",
+                      "colliderNames":  [
+                                            "Turret Ring"
+                                        ],
+                      "takesDamage":  true,
+                      "damageMultiplier":  1,
+                      "criticalDamageTarget":  "",
+                      "criticalDamageMultiplier":  0,
+                      "blackedPartDamageMultiplier":  0.5,
+                      "blackedPartSpreadMultiplier":  1,
+                      "blackedPartSpreadTargets":  [
+
+                                                   ],
+                      "lethalPart":  false,
+                      "lethalDamageMultiplier":  1,
+                      "blackedLethalDamageMultiplier":  1,
+                      "health":  200,
+                      "armor":  28,
+                      "explodeOnDestroy":  false,
+                      "explosionDamage":  0,
+                      "explosionRadius":  0,
+                      "armorOnly":  false,
+                      "armorDegradesWithHealth":  false,
+                      "disableOnDestroy":  false,
+                      "partOnlyDamage":  false
+                  },
+                  {
+                      "id":  "wheel_bl",
+                      "displayName":  "Wheel BL",
+                      "colliderNames":  [
+                                            "Wheel BL"
+                                        ],
+                      "takesDamage":  true,
+                      "damageMultiplier":  1,
+                      "criticalDamageTarget":  "",
+                      "criticalDamageMultiplier":  0,
+                      "blackedPartDamageMultiplier":  0.5,
+                      "blackedPartSpreadMultiplier":  1,
+                      "blackedPartSpreadTargets":  [
+
+                                                   ],
+                      "lethalPart":  false,
+                      "lethalDamageMultiplier":  1,
+                      "blackedLethalDamageMultiplier":  1,
+                      "health":  110,
+                      "armor":  14,
+                      "explodeOnDestroy":  false,
+                      "explosionDamage":  0,
+                      "explosionRadius":  0,
+                      "armorOnly":  false,
+                      "armorDegradesWithHealth":  false,
+                      "disableOnDestroy":  true,
+                      "partOnlyDamage":  true
+                  },
+                  {
+                      "id":  "wheel_br",
+                      "displayName":  "Wheel BR",
+                      "colliderNames":  [
+                                            "Wheel BR"
+                                        ],
+                      "takesDamage":  true,
+                      "damageMultiplier":  1,
+                      "criticalDamageTarget":  "",
+                      "criticalDamageMultiplier":  0,
+                      "blackedPartDamageMultiplier":  0.5,
+                      "blackedPartSpreadMultiplier":  1,
+                      "blackedPartSpreadTargets":  [
+
+                                                   ],
+                      "lethalPart":  false,
+                      "lethalDamageMultiplier":  1,
+                      "blackedLethalDamageMultiplier":  1,
+                      "health":  110,
+                      "armor":  14,
+                      "explodeOnDestroy":  false,
+                      "explosionDamage":  0,
+                      "explosionRadius":  0,
+                      "armorOnly":  false,
+                      "armorDegradesWithHealth":  false,
+                      "disableOnDestroy":  true,
+                      "partOnlyDamage":  true
+                  },
+                  {
+                      "id":  "wheel_fl",
+                      "displayName":  "Wheel FL",
+                      "colliderNames":  [
+                                            "Wheel FL"
+                                        ],
+                      "takesDamage":  true,
+                      "damageMultiplier":  1,
+                      "criticalDamageTarget":  "",
+                      "criticalDamageMultiplier":  0,
+                      "blackedPartDamageMultiplier":  0.5,
+                      "blackedPartSpreadMultiplier":  1,
+                      "blackedPartSpreadTargets":  [
+
+                                                   ],
+                      "lethalPart":  false,
+                      "lethalDamageMultiplier":  1,
+                      "blackedLethalDamageMultiplier":  1,
+                      "health":  110,
+                      "armor":  14,
+                      "explodeOnDestroy":  false,
+                      "explosionDamage":  0,
+                      "explosionRadius":  0,
+                      "armorOnly":  false,
+                      "armorDegradesWithHealth":  false,
+                      "disableOnDestroy":  true,
+                      "partOnlyDamage":  true
+                  },
+                  {
+                      "id":  "wheel_fr",
+                      "displayName":  "Wheel FR",
+                      "colliderNames":  [
+                                            "Wheel FR"
+                                        ],
+                      "takesDamage":  true,
+                      "damageMultiplier":  1,
+                      "criticalDamageTarget":  "",
+                      "criticalDamageMultiplier":  0,
+                      "blackedPartDamageMultiplier":  0.5,
+                      "blackedPartSpreadMultiplier":  1,
+                      "blackedPartSpreadTargets":  [
+
+                                                   ],
+                      "lethalPart":  false,
+                      "lethalDamageMultiplier":  1,
+                      "blackedLethalDamageMultiplier":  1,
+                      "health":  110,
+                      "armor":  14,
+                      "explodeOnDestroy":  false,
+                      "explosionDamage":  0,
+                      "explosionRadius":  0,
+                      "armorOnly":  false,
+                      "armorDegradesWithHealth":  false,
+                      "disableOnDestroy":  true,
+                      "partOnlyDamage":  true
+                  }
+              ]
 }

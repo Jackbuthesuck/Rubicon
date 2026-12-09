@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 public sealed partial class ShootingTarget : Damageable
 {
-    [SerializeField] private string targetId = "shooting_target";
+    [SerializeField, HideInInspector] private string prefabDefinitionName;
     [SerializeField] private TextAsset fallbackDefinition;
     [SerializeField, Min(0.01f)] private float hitFlashDuration = 0.12f;
     [SerializeField, Min(0f)] private float respawnDelay = 1f;
@@ -26,7 +26,7 @@ public sealed partial class ShootingTarget : Damageable
     private CanvasGroup healthBarCanvasGroup;
     private TargetHealthBarView healthBarView;
 
-    public string TargetId => definition != null ? definition.id : targetId;
+    public string TargetId => definition != null ? definition.id : GetDefinitionIdFromObjectName(GetDefinitionObjectName());
     public override float CurrentHealth => totalCurrentHealth;
     public override float MaximumHealth => definition != null ? definition.totalHealth : 0f;
     public override bool IsDestroyed => totalCurrentHealth <= 0f;
@@ -45,7 +45,7 @@ public sealed partial class ShootingTarget : Damageable
         }
 
         Transform root = hitCollider.transform.root;
-        if (root == null || Normalize(root.name) != Normalize("Shooting Target"))
+        if (root == null || !HasDefinitionForObjectName(root.name))
         {
             return null;
         }
@@ -58,7 +58,9 @@ public sealed partial class ShootingTarget : Damageable
         public DamageablePartDefinition Definition;
         public float CurrentHealth;
         public readonly HashSet<Renderer> Renderers = new HashSet<Renderer>();
+        public readonly HashSet<Collider> Colliders = new HashSet<Collider>();
         public Coroutine FlashRoutine;
+        public bool ExplosionTriggered;
     }
 
     private sealed class FlashRendererState

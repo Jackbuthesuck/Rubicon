@@ -95,9 +95,14 @@ public sealed partial class ShootingTarget
         totalCurrentHealth = Mathf.Max(0f, definition.totalHealth);
         foreach (TargetPartState part in parts)
         {
-            part.CurrentHealth = part.Definition.takesDamage
+            part.CurrentHealth = part.Definition.takesDamage || part.Definition.armorOnly
                 ? Mathf.Max(0f, part.Definition.health)
                 : 0f;
+            part.ExplosionTriggered = false;
+            if (part.Definition.disableOnDestroy)
+            {
+                SetPartVisible(part, true);
+            }
         }
 
         SyncPartHealthDisplay();

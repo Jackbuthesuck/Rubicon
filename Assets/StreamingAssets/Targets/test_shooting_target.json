@@ -1,8 +1,9 @@
 {
-  "id": "shooting_target",
-  "displayName": "Shooting Target",
-  "totalHealth": 1050,
-  "parts": [
+    "id": "test_shooting_target",
+    "displayName": "Test Shooting Target",
+    "totalHealth": 100.0,
+    "stamina": -1.0,
+    "parts": [
     {
       "id": "plate",
       "displayName": "Plate",

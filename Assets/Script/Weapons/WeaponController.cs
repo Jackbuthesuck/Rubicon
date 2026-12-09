@@ -1,4 +1,6 @@
 using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -44,6 +46,7 @@ public sealed class AmmoDefinition
     public int pellets = 1;
     public float moa = 6f;
     public float projectileSpeed = 900f;
+    public float gravityMultiplier = 1f;
     public float recoil = 2f;
     public int penetration = 100;
     public string vpamLevel = "PM1";
@@ -64,6 +67,8 @@ public sealed class WeaponController : MonoBehaviour
     [SerializeField] private Transform muzzle;
     [SerializeField] private float shotDistance = 100f;
     [SerializeField] private LayerMask shotMask = ~0;
+    [SerializeField, Min(0.001f)] private float projectileSimulationStep = 0.01f;
+    [SerializeField, Min(0f)] private float tracerLifetime = 0.08f;
     [SerializeField, Min(0f)] private float aimRecoilPitchMultiplier = 1f;
     [SerializeField, Min(0f)] private float aimRecoilYawMultiplier = 1f;
     [SerializeField, Min(0f)] private float aimRecoilMaximum = 8f;
@@ -385,22 +390,7 @@ public sealed class WeaponController : MonoBehaviour
         for (int pelletIndex = 0; pelletIndex < pelletCount; pelletIndex++)
         {
             Vector3 pelletDirection = GetSpreadDirection(aimDirection, spreadAngle);
-            Ray pelletRay = new Ray(shotOrigin.position, pelletDirection);
-            if (TryGetFirstValidHit(pelletRay, out RaycastHit hit))
-            {
-                Damageable damageable = Damageable.FindInParent(hit.collider);
-                if (damageable == null)
-                {
-                    damageable = ShootingTarget.FindOrAddForHit(hit.collider);
-                }
-
-                damageable?.ApplyHit(hit.collider, ammoDefinition);
-                DrawTracer(pelletRay.origin, hit.point);
-            }
-            else
-            {
-                DrawTracer(pelletRay.origin, pelletRay.origin + pelletRay.direction * shotDistance);
-            }
+            StartCoroutine(SimulateProjectile(shotOrigin.position, pelletDirection));
         }
 
         return true;
@@ -440,20 +430,102 @@ public sealed class WeaponController : MonoBehaviour
         return (aimRotation * new Vector3(spread.x, spread.y, 1f)).normalized;
     }
 
-    private void DrawTracer(Vector3 start, Vector3 end)
+    private IEnumerator SimulateProjectile(Vector3 start, Vector3 direction)
     {
         GameObject tracerObject = new GameObject("BulletTracer");
         LineRenderer tracer = tracerObject.AddComponent<LineRenderer>();
-        tracer.positionCount = 2;
+        tracer.useWorldSpace = true;
+        tracer.positionCount = 1;
         tracer.SetPosition(0, start);
-        tracer.SetPosition(1, end);
         tracer.startWidth = 0.018f;
         tracer.endWidth = 0.004f;
         tracer.startColor = Color.yellow;
         tracer.endColor = new Color(1f, 0.7f, 0.1f, 0f);
-        tracer.material = new Material(Shader.Find("Sprites/Default"));
-        Destroy(tracer.material, 0.06f);
-        Destroy(tracerObject, 0.06f);
+        Shader tracerShader = Shader.Find("Sprites/Default") ?? Shader.Find("Unlit/Color");
+        Material tracerMaterial = tracerShader != null ? new Material(tracerShader) : null;
+        if (tracerMaterial != null)
+        {
+            tracer.material = tracerMaterial;
+        }
+
+        Vector3 position = start;
+        Vector3 velocity = direction.normalized * Mathf.Max(0f, ammoDefinition != null ? ammoDefinition.projectileSpeed : 0f);
+        Vector3 acceleration = Physics.gravity * Mathf.Max(0f, ammoDefinition != null ? ammoDefinition.gravityMultiplier : 1f);
+        float distanceTravelled = 0f;
+        bool hitSomething = false;
+        float simulationStep = Mathf.Max(0.001f, projectileSimulationStep);
+        float projectileSpeed = velocity.magnitude;
+
+        while (!hitSomething && distanceTravelled < shotDistance && projectileSpeed > 0f)
+        {
+            yield return null;
+            float frameTimeRemaining = Time.deltaTime;
+            while (frameTimeRemaining > 0f && !hitSomething && distanceTravelled < shotDistance)
+            {
+                float stepTime = Mathf.Min(frameTimeRemaining, simulationStep);
+                Vector3 nextPosition = position + velocity * stepTime + 0.5f * acceleration * stepTime * stepTime;
+                Vector3 segment = nextPosition - position;
+                float segmentDistance = segment.magnitude;
+                if (segmentDistance <= 0.0001f)
+                {
+                    velocity += acceleration * stepTime;
+                    frameTimeRemaining -= stepTime;
+                    continue;
+                }
+
+                float availableDistance = shotDistance - distanceTravelled;
+                float castDistance = Mathf.Min(segmentDistance, availableDistance);
+                Vector3 segmentDirection = segment / segmentDistance;
+                Ray segmentRay = new Ray(position, segmentDirection);
+                if (TryGetFirstValidHit(segmentRay, castDistance, out RaycastHit hit))
+                {
+                    position = hit.point;
+                    distanceTravelled += hit.distance;
+                    AddTracerPoint(tracer, position);
+                    ApplyProjectileHit(hit);
+                    hitSomething = true;
+                }
+                else
+                {
+                    position += segmentDirection * castDistance;
+                    distanceTravelled += castDistance;
+                    AddTracerPoint(tracer, position);
+                }
+
+                velocity += acceleration * stepTime;
+                projectileSpeed = velocity.magnitude;
+                frameTimeRemaining -= stepTime;
+            }
+        }
+
+        if (tracerLifetime > 0f)
+        {
+            yield return new WaitForSeconds(tracerLifetime);
+        }
+
+        if (tracerMaterial != null)
+        {
+            Destroy(tracerMaterial);
+        }
+        Destroy(tracerObject);
+    }
+
+    private static void AddTracerPoint(LineRenderer tracer, Vector3 point)
+    {
+        int nextIndex = tracer.positionCount;
+        tracer.positionCount = nextIndex + 1;
+        tracer.SetPosition(nextIndex, point);
+    }
+
+    private void ApplyProjectileHit(RaycastHit hit)
+    {
+        Damageable damageable = Damageable.FindInParent(hit.collider);
+        if (damageable == null)
+        {
+            damageable = ShootingTarget.FindOrAddForHit(hit.collider);
+        }
+
+        damageable?.ApplyHit(hit.collider, ammoDefinition);
     }
 
     private static Transform FindBarrel(Transform weaponRoot)
@@ -578,10 +650,15 @@ public sealed class WeaponController : MonoBehaviour
 
     private bool TryGetFirstValidHit(Ray ray, out RaycastHit closestHit)
     {
+        return TryGetFirstValidHit(ray, shotDistance, out closestHit);
+    }
+
+    private bool TryGetFirstValidHit(Ray ray, float maxDistance, out RaycastHit closestHit)
+    {
         int hitCount = Physics.RaycastNonAlloc(
             ray,
             raycastBuffer,
-            shotDistance,
+            maxDistance,
             shotMask,
             QueryTriggerInteraction.Ignore);
         int closestIndex = -1;

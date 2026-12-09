@@ -41,6 +41,11 @@ public sealed partial class CrosshairWidget : MonoBehaviour
     private float recoilGap;
     private float firingFade;
     private RectTransform crosshairRect;
+    private RectTransform ghostRoot;
+    private CanvasGroup ghostCanvasGroup;
+    private Image[] ghostPieces = new Image[0];
+    private RectTransform[] ghostPieceRects = new RectTransform[0];
+    private Color currentUnavailableColor;
     private Vector2 baseCrosshairPosition;
     private Vector2 currentRecoilAimOffset;
     private Vector2 obstructionAimOffset;
@@ -69,6 +74,7 @@ public sealed partial class CrosshairWidget : MonoBehaviour
 
         CrosshairDefinition initialDefinition = GetDefinition(WeaponCategory.HG);
         CachePieceGeometry(initialDefinition);
+        CreateGhostCrosshair();
 
         SetAimState(false, Vector3.zero, 1f);
     }
@@ -115,12 +121,16 @@ public sealed partial class CrosshairWidget : MonoBehaviour
         {
             if (crosshairRect != null)
                 crosshairRect.anchoredPosition = baseCrosshairPosition + currentRecoilAimOffset;
+            SetGhostVisible(false);
             return;
         }
 
         Vector3 screenPoint = worldCamera.WorldToScreenPoint(worldPoint);
         if (screenPoint.z <= 0f)
+        {
+            SetGhostVisible(false);
             return;
+        }
 
         RectTransform parentRect = crosshairRect.parent as RectTransform;
         Canvas canvas = crosshairRect.GetComponentInParent<Canvas>();
@@ -131,6 +141,7 @@ public sealed partial class CrosshairWidget : MonoBehaviour
             obstructionAimOffset = localPoint - baseCrosshairPosition;
 
         crosshairRect.anchoredPosition = baseCrosshairPosition + currentRecoilAimOffset + obstructionAimOffset;
+        SetGhostVisible(obstructionAimOffset.sqrMagnitude > 1f);
     }
 
     public void SetAimState(bool isAiming, Vector3 localVelocity, float maximumSpeed, WeaponCategory category = WeaponCategory.HG, bool isUnavailable = false, bool isAimAssistActive = false, float chamberPressure = 0f, float lookHorizontal = 0f, float moveInputHorizontal = 0f)
@@ -143,6 +154,7 @@ public sealed partial class CrosshairWidget : MonoBehaviour
         {
             pieces = selectedPieces;
             CachePieceGeometry(definition);
+            RebuildGhostPieces();
         }
 
         if (definition != null)
@@ -160,6 +172,7 @@ public sealed partial class CrosshairWidget : MonoBehaviour
             : isAimAssistActive
             ? definition != null ? definition.aimAssistColor : aimAssistColor
             : definition != null ? definition.defaultColor : defaultColor;
+        currentUnavailableColor = unavailableColor;
         float minimum = definition != null ? definition.minimumGap : minimumGap;
         float maximum = definition != null ? definition.maximumGap : maximumGap;
         float speed = new Vector2(localVelocity.x, localVelocity.z).magnitude;
@@ -228,6 +241,94 @@ public sealed partial class CrosshairWidget : MonoBehaviour
         }
 
         HideUnusedPieces(pieces);
+        UpdateGhostGeometry();
+    }
+
+    private void CreateGhostCrosshair()
+    {
+        if (crosshairRect == null || crosshairRect.parent == null)
+        {
+            return;
+        }
+
+        GameObject ghostObject = new GameObject("Crosshair Ghost", typeof(RectTransform), typeof(CanvasGroup));
+        ghostRoot = ghostObject.GetComponent<RectTransform>();
+        ghostRoot.SetParent(crosshairRect.parent, false);
+        ghostRoot.anchorMin = new Vector2(0.5f, 0.5f);
+        ghostRoot.anchorMax = new Vector2(0.5f, 0.5f);
+        ghostRoot.pivot = new Vector2(0.5f, 0.5f);
+        ghostRoot.sizeDelta = crosshairRect.sizeDelta;
+        ghostRoot.anchoredPosition = baseCrosshairPosition;
+        ghostRoot.localRotation = Quaternion.identity;
+        ghostCanvasGroup = ghostObject.GetComponent<CanvasGroup>();
+        ghostCanvasGroup.alpha = 0f;
+        ghostCanvasGroup.interactable = false;
+        ghostCanvasGroup.blocksRaycasts = false;
+        RebuildGhostPieces();
+        ghostRoot.SetSiblingIndex(crosshairRect.GetSiblingIndex());
+    }
+
+    private void RebuildGhostPieces()
+    {
+        if (ghostRoot == null)
+        {
+            return;
+        }
+
+        for (int index = ghostRoot.childCount - 1; index >= 0; index--)
+        {
+            GameObject child = ghostRoot.GetChild(index).gameObject;
+            if (Application.isPlaying)
+                Destroy(child);
+            else
+                DestroyImmediate(child);
+        }
+
+        int count = pieces != null ? pieces.Length : 0;
+        ghostPieces = new Image[count];
+        ghostPieceRects = new RectTransform[count];
+        for (int index = 0; index < count; index++)
+        {
+            if (pieces[index] == null)
+                continue;
+
+            Image ghostPiece = Instantiate(pieces[index], ghostRoot, false);
+            ghostPiece.name = $"{pieces[index].name} Ghost";
+            ghostPiece.raycastTarget = false;
+            RectTransform rect = ghostPiece.rectTransform;
+            rect.anchorMin = new Vector2(0.5f, 0.5f);
+            rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            ghostPieces[index] = ghostPiece;
+            ghostPieceRects[index] = rect;
+        }
+    }
+
+    private void UpdateGhostGeometry()
+    {
+        if (ghostRoot == null || ghostPieces == null)
+            return;
+
+        ghostRoot.anchoredPosition = baseCrosshairPosition;
+        for (int index = 0; index < ghostPieces.Length; index++)
+        {
+            if (ghostPieces[index] == null || ghostPieceRects[index] == null || index >= pieceRects.Length || pieceRects[index] == null)
+                continue;
+
+            ghostPieces[index].sprite = pieces[index].sprite;
+            ghostPieces[index].material = pieces[index].material;
+            ghostPieces[index].color = currentUnavailableColor;
+            ghostPieceRects[index].anchoredPosition = pieceRects[index].anchoredPosition;
+            ghostPieceRects[index].sizeDelta = pieceRects[index].sizeDelta;
+            ghostPieceRects[index].localRotation = pieceRects[index].localRotation;
+            ghostPieceRects[index].localScale = pieceRects[index].localScale;
+        }
+    }
+
+    private void SetGhostVisible(bool visible)
+    {
+        if (ghostCanvasGroup != null)
+            ghostCanvasGroup.alpha = visible ? 1f : 0f;
     }
 
     private void CachePieceGeometry()

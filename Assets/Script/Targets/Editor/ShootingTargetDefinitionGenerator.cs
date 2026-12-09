@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using UnityEditor;
@@ -28,12 +29,166 @@ public sealed class ShootingTargetDefinitionGenerator : EditorWindow
         }
 
         EditorGUILayout.LabelField("Definition JSON", jsonPath);
+        EditorGUILayout.HelpBox(
+            "Generate / Update writes the full schema. Truncate Default Fields removes only known fields whose values equal their C# defaults.",
+            MessageType.Info);
 
         using (new EditorGUI.DisabledScope(model == null || string.IsNullOrWhiteSpace(jsonPath)))
         {
-            if (GUILayout.Button("Generate / Update"))
+            if (GUILayout.Button("Generate / Update (Full JSON)"))
             {
                 Generate();
+            }
+
+            using (new EditorGUI.DisabledScope(!File.Exists(Path.GetFullPath(jsonPath))))
+            {
+                if (GUILayout.Button("Truncate Default Fields"))
+                {
+                    TruncateExistingDefinition();
+                }
+            }
+        }
+    }
+
+    private void TruncateExistingDefinition()
+    {
+        string assetPath = AssetDatabase.GetAssetPath(model);
+        if (string.IsNullOrEmpty(assetPath) || !assetPath.StartsWith("Assets/", StringComparison.Ordinal))
+        {
+            EditorUtility.DisplayDialog("Invalid model", "Select an imported model asset inside the project's Assets folder.", "OK");
+            return;
+        }
+
+        jsonPath = GetDefinitionPath(assetPath);
+        string fullJsonPath = Path.GetFullPath(jsonPath);
+        if (!File.Exists(fullJsonPath))
+        {
+            EditorUtility.DisplayDialog("Definition not found", $"Generate the full definition first: {jsonPath}", "OK");
+            return;
+        }
+
+        try
+        {
+            string json = File.ReadAllText(fullJsonPath);
+            DamageableDefinition definition = JsonUtility.FromJson<DamageableDefinition>(json);
+            if (definition == null || definition.parts == null)
+            {
+                EditorUtility.DisplayDialog("Invalid definition", "The selected JSON is not a valid target definition.", "OK");
+                return;
+            }
+
+            int removedFields = 0;
+            List<string> lines = new List<string>();
+            foreach (string line in json.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None))
+            {
+                if (IsDefaultFieldLine(line))
+                {
+                    removedFields++;
+                    continue;
+                }
+
+                lines.Add(line);
+            }
+
+            RemoveTrailingCommas(lines);
+            File.WriteAllText(fullJsonPath, string.Join(Environment.NewLine, lines).TrimEnd() + Environment.NewLine);
+            AssetDatabase.Refresh();
+            EditorUtility.DisplayDialog("Definition truncated", $"Removed {removedFields} field(s) equal to their C# defaults from {jsonPath}.", "OK");
+        }
+        catch (Exception exception)
+        {
+            Debug.LogException(exception);
+            EditorUtility.DisplayDialog("Truncation failed", exception.Message, "OK");
+        }
+    }
+
+    private static bool IsDefaultFieldLine(string line)
+    {
+        string trimmed = line.Trim();
+        if (!trimmed.StartsWith("\"", StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        int keyEnd = trimmed.IndexOf('"', 1);
+        int colon = trimmed.IndexOf(':', keyEnd + 1);
+        if (keyEnd <= 1 || colon < 0)
+        {
+            return false;
+        }
+
+        string key = trimmed.Substring(1, keyEnd - 1);
+        string value = trimmed.Substring(colon + 1).Trim().TrimEnd(',').Trim();
+        switch (key)
+        {
+            case "totalHealth":
+                return IsNumber(value, 100f);
+            case "stamina":
+                return IsNumber(value, -1f);
+            case "takesDamage":
+                return value == "true";
+            case "armorOnly":
+            case "armorDegradesWithHealth":
+            case "disableOnDestroy":
+            case "partOnlyDamage":
+                return value == "false";
+            case "damageMultiplier":
+            case "blackedPartSpreadMultiplier":
+            case "lethalDamageMultiplier":
+            case "blackedLethalDamageMultiplier":
+                return IsNumber(value, 1f);
+            case "criticalDamageTarget":
+                return value == "\"thorax\"";
+            case "criticalDamageMultiplier":
+            case "armor":
+                return IsNumber(value, 0f);
+            case "blackedPartDamageMultiplier":
+                return IsNumber(value, 0.5f);
+            case "blackedPartSpreadTargets":
+            case "colliderNames":
+                return value == "[]";
+            case "lethalPart":
+            case "explodeOnDestroy":
+                return value == "false";
+            case "explosionDamage":
+            case "explosionRadius":
+                return IsNumber(value, 0f);
+            case "health":
+                return IsNumber(value, 100f);
+            default:
+                return false;
+        }
+    }
+
+    private static bool IsNumber(string value, float expected)
+    {
+        return float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out float actual)
+            && Mathf.Approximately(actual, expected);
+    }
+
+    private static void RemoveTrailingCommas(List<string> lines)
+    {
+        for (int index = 1; index < lines.Count; index++)
+        {
+            string trimmed = lines[index].TrimStart();
+            if (trimmed != "}" && trimmed != "}," && trimmed != "]" && trimmed != "],")
+            {
+                continue;
+            }
+
+            int previousIndex = index - 1;
+            while (previousIndex >= 0 && string.IsNullOrWhiteSpace(lines[previousIndex]))
+            {
+                previousIndex--;
+            }
+
+            if (previousIndex >= 0)
+            {
+                string previousLine = lines[previousIndex].TrimEnd();
+                if (previousLine.EndsWith(",", StringComparison.Ordinal))
+                {
+                    lines[previousIndex] = previousLine.Substring(0, previousLine.Length - 1);
+                }
             }
         }
     }

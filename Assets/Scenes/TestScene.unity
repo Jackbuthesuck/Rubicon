@@ -53,7 +53,7 @@ LightmapSettings:
     m_EnableBakedLightmaps: 1
     m_EnableRealtimeLightmaps: 0
   m_LightmapEditorSettings:
-    serializedVersion: 12
+    serializedVersion: 13
     m_Resolution: 2
     m_BakeResolution: 40
     m_AtlasSize: 1024
@@ -76,9 +76,9 @@ LightmapSettings:
     m_PVREnvironmentSampleCount: 256
     m_PVREnvironmentReferencePointCount: 2048
     m_PVRFilteringMode: 1
-    m_PVRDenoiserTypeDirect: 1
-    m_PVRDenoiserTypeIndirect: 1
-    m_PVRDenoiserTypeAO: 1
+    m_PVRDenoiserTypeDirect: 2
+    m_PVRDenoiserTypeIndirect: 2
+    m_PVRDenoiserTypeAO: 2
     m_PVRFilterTypeDirect: 0
     m_PVRFilterTypeIndirect: 0
     m_PVRFilterTypeAO: 0
@@ -622,7 +622,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 3b93b3522c9bfc0418aa5ef44472228f, type: 3}
       propertyPath: m_Name
-      value: Shooting Target (5)
+      value: Test Shooting Target
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -651,7 +651,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShootingTarget
   maximumHealth: 100
   startingHealth: 100
-  targetId: shooting_target
+  prefabDefinitionName: Test Shooting Target
   fallbackDefinition: {fileID: 0}
   hitFlashDuration: 0.12
   respawnDelay: 1
@@ -671,7 +671,6 @@ GameObject:
   - component: {fileID: 410087041}
   - component: {fileID: 410087040}
   - component: {fileID: 410087042}
-  - component: {fileID: 410087044}
   m_Layer: 0
   m_Name: Directional Light
   m_TagString: Untagged
@@ -741,7 +740,7 @@ Light:
   m_ForceVisible: 0
   m_ShapeRadius: 0
   m_ShadowAngle: 0
-  m_LightUnit: 1
+  m_LightUnit: 2
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
 --- !u!4 &410087041
@@ -777,6 +776,18 @@ MonoBehaviour:
   m_LightCookieSize: {x: 1, y: 1}
   m_LightCookieOffset: {x: 0, y: 0}
   m_SoftShadowQuality: 1
+  m_SoftShadowAngularDiameter: 0.5
+  m_SoftShadowScale: 1
+  m_SoftShadowPCSSSampleQuality: 1
+  m_SoftShadowBlockerSampleCount: 24
+  m_SoftShadowFilterSampleCount: 16
+  m_SoftShadowMaxPenumbraSize: 0.56
+  m_SoftShadowMaxSamplingDistance: 0.5
+  m_SoftShadowMinFilterSizeTexels: 1.5
+  m_SoftShadowMinFilterMaxAngularDiameter: 10
+  m_SoftShadowBlockerSearchAngularDiameter: 12
+  m_SoftShadowBlockerSamplingClumpExponent: 2
+  m_SoftShadowMinFilterSize: 0.1
   m_RenderingLayersMask:
     serializedVersion: 0
     m_Bits: 1
@@ -788,31 +799,6 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
---- !u!143 &410087044
-CharacterController:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 410087039}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Height: 2
-  m_Radius: 0.5
-  m_SlopeLimit: 45
-  m_StepOffset: 0.3
-  m_SkinWidth: 0.08
-  m_MinMoveDistance: 0.001
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &430521176
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -868,7 +854,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: cb7cd6d2e623a6b4aa7e0858d77324ba, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1396184897}
   m_SourcePrefab: {fileID: 100100000, guid: cb7cd6d2e623a6b4aa7e0858d77324ba, type: 3}
 --- !u!1001 &449391834
 PrefabInstance:
@@ -920,7 +909,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 3b93b3522c9bfc0418aa5ef44472228f, type: 3}
       propertyPath: m_Name
-      value: Shooting Target (2)
+      value: Test Shooting Target
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -949,7 +938,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShootingTarget
   maximumHealth: 100
   startingHealth: 100
-  targetId: shooting_target
+  prefabDefinitionName: Test Shooting Target
   fallbackDefinition: {fileID: 0}
   hitFlashDuration: 0.12
   respawnDelay: 1
@@ -1096,6 +1085,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 693074120}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
@@ -1196,7 +1186,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 3b93b3522c9bfc0418aa5ef44472228f, type: 3}
       propertyPath: m_Name
-      value: Shooting Target (3)
+      value: Test Shooting Target
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1225,7 +1215,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShootingTarget
   maximumHealth: 100
   startingHealth: 100
-  targetId: shooting_target
+  prefabDefinitionName: Test Shooting Target
   fallbackDefinition: {fileID: 0}
   hitFlashDuration: 0.12
   respawnDelay: 1
@@ -1268,6 +1258,9 @@ MonoBehaviour:
   blendDistance: 0
   weight: 1
   sharedProfile: {fileID: 11400000, guid: 10fc4df2da32a41aaa32d77bc913491c, type: 2}
+  m_SceneObjectReference:
+    m_OverrideState: 0
+    m_Value: {fileID: 0}
 --- !u!4 &832575519
 Transform:
   m_ObjectHideFlags: 0
@@ -1302,7 +1295,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShootingTarget
   maximumHealth: 100
   startingHealth: 100
-  targetId: shooting_target
+  prefabDefinitionName: Test Shooting Target
   fallbackDefinition: {fileID: 0}
   hitFlashDuration: 0.12
   respawnDelay: 1
@@ -1361,7 +1354,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 3b93b3522c9bfc0418aa5ef44472228f, type: 3}
       propertyPath: m_Name
-      value: Shooting Target (1)
+      value: Test Shooting Target
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1390,7 +1383,35 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShootingTarget
   maximumHealth: 100
   startingHealth: 100
-  targetId: shooting_target
+  prefabDefinitionName: Test Shooting Target
+  fallbackDefinition: {fileID: 0}
+  hitFlashDuration: 0.12
+  respawnDelay: 1
+  healthBarScreenOffset: {x: 18, y: 0}
+  partHealth: []
+  healthBarShakeBaseDistance: 2
+  healthBarShakeDamageMultiplier: 0.08
+  healthBarShakeMaximumDistance: 10
+--- !u!1 &1396184895 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: cb7cd6d2e623a6b4aa7e0858d77324ba, type: 3}
+  m_PrefabInstance: {fileID: 430521176}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1396184897
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1396184895}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0067ad6c80cca204c99a4e81d8d949ad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShootingTarget
+  maximumHealth: 100
+  startingHealth: 100
+  prefabDefinitionName: Test Vehical Target
   fallbackDefinition: {fileID: 0}
   hitFlashDuration: 0.12
   respawnDelay: 1
@@ -1449,7 +1470,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 3b93b3522c9bfc0418aa5ef44472228f, type: 3}
       propertyPath: m_Name
-      value: Shooting Target (4)
+      value: Test Shooting Target
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1478,7 +1499,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShootingTarget
   maximumHealth: 100
   startingHealth: 100
-  targetId: shooting_target
+  prefabDefinitionName: Test Shooting Target
   fallbackDefinition: {fileID: 0}
   hitFlashDuration: 0.12
   respawnDelay: 1
@@ -1513,6 +1534,7 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1834365822}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 0, y: 0, z: 0}
@@ -1640,7 +1662,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 3b93b3522c9bfc0418aa5ef44472228f, type: 3}
       propertyPath: m_Name
-      value: Shooting Target
+      value: Test Shooting Target
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

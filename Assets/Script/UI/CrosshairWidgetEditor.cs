@@ -3,16 +3,23 @@ using UnityEngine.UI;
 
 public sealed partial class CrosshairWidget
 {
+    private RectTransform editorPreviewRoot;
+    private Image[] editorPreviewPieces = new Image[0];
+    private Image[] editorPreviewSources = new Image[0];
+
     private void OnEnable()
     {
         if (Application.isPlaying)
         {
+            if (editorPreviewRoot != null)
+            {
+                editorPreviewRoot.gameObject.SetActive(false);
+            }
             return;
         }
 
         defaultPieces = FindFallbackPieces();
         EnsureGeneratedDefinitions();
-        CaptureEditorBaselines();
         UpdateEditorPreview();
         ApplyEditorPreview();
         MarkSceneDirty();
@@ -25,13 +32,16 @@ public sealed partial class CrosshairWidget
             return;
         }
 
-        RestoreEditorBaselines();
         defaultPieces = FindFallbackPieces();
         EnsureGeneratedDefinitions();
-        CaptureEditorBaselines();
         UpdateEditorPreview();
         ApplyEditorPreview();
         MarkSceneDirty();
+    }
+
+    private void OnDisable()
+    {
+        DestroyEditorPreview();
     }
 
     private void EnsureGeneratedDefinitions()
@@ -118,11 +128,13 @@ public sealed partial class CrosshairWidget
 
     private void UpdateEditorPreview()
     {
+        CrosshairDefinition previewDefinition = GetDefinition(editorPreviewCategory);
+        bool showFallbackPieces = previewDefinition == null && showBasePiecesInEditor;
         if (defaultPieces != null)
         {
             for (int pieceIndex = 0; pieceIndex < defaultPieces.Length; pieceIndex++)
             {
-                SetPieceAlpha(defaultPieces[pieceIndex], showBasePiecesInEditor ? 1f : 0f);
+                SetPieceAlpha(defaultPieces[pieceIndex], showFallbackPieces ? 1f : 0f);
             }
         }
 
@@ -131,7 +143,6 @@ public sealed partial class CrosshairWidget
             return;
         }
 
-        CrosshairDefinition previewDefinition = GetDefinition(editorPreviewCategory);
         for (int definitionIndex = 0; definitionIndex < crosshairs.Length; definitionIndex++)
         {
             Image[] generatedPieces = crosshairs[definitionIndex]?.pieces;
@@ -142,45 +153,173 @@ public sealed partial class CrosshairWidget
 
             for (int pieceIndex = 0; pieceIndex < generatedPieces.Length; pieceIndex++)
             {
-                SetPieceAlpha(generatedPieces[pieceIndex], crosshairs[definitionIndex] == previewDefinition ? 1f : 0f);
+                SetPieceAlpha(generatedPieces[pieceIndex], 0f);
             }
         }
     }
 
     private void ApplyEditorPreview()
     {
-        RestoreEditorBaselines();
+        if (Application.isPlaying)
+        {
+            if (editorPreviewRoot != null)
+            {
+                editorPreviewRoot.gameObject.SetActive(false);
+            }
+            return;
+        }
+
         CrosshairDefinition definition = GetDefinition(editorPreviewCategory);
         Image[] previewPieces = definition != null ? definition.pieces : defaultPieces;
         if (previewPieces == null || previewPieces.Length == 0)
         {
+            DestroyEditorPreview();
             return;
         }
 
         pieces = previewPieces;
         CachePieceGeometry(definition);
+        EnsureEditorPreviewPieces(previewPieces);
 
         float minimum = definition != null ? definition.minimumGap : minimumGap;
         float maximum = definition != null ? definition.maximumGap : maximumGap;
-        float runningSpeed = Mathf.Min(editorPreviewRunningSpeed, editorPreviewMaximumSpeed);
-        float movementAmount = Mathf.InverseLerp(0f, Mathf.Max(0.01f, editorPreviewMaximumSpeed), runningSpeed);
+        float movementAmount = Mathf.InverseLerp(0f, Mathf.Max(0.01f, editorPreviewMaximumSpeed), editorPreviewRunningSpeed);
         float recoilGapPreview = Mathf.Clamp(editorPreviewRecoilGap, 0f, maximum);
-        float expandScale = Mathf.Max(1f, minimum + recoilGapPreview);
+        float gap = Mathf.Min(maximum, Mathf.Lerp(minimum, maximum, movementAmount) + recoilGapPreview);
+        float expandScale = gap / Mathf.Max(0.01f, baseGap);
+        float fadeStart = Mathf.Min(fadeStartSpeed, fadeEndSpeed);
+        float fadeEnd = Mathf.Max(fadeStart + 0.01f, Mathf.Max(fadeStartSpeed, fadeEndSpeed));
+        float movementFade = 1f - Mathf.InverseLerp(fadeStart, fadeEnd, editorPreviewRunningSpeed);
 
         for (int pieceIndex = 0; pieceIndex < previewPieces.Length; pieceIndex++)
         {
             Image piece = previewPieces[pieceIndex];
-            RectTransform pieceRect = piece != null ? piece.rectTransform : null;
-            if (piece == null || pieceRect == null || pieceIndex >= pieceRects.Length)
+            Image previewPiece = pieceIndex < editorPreviewPieces.Length ? editorPreviewPieces[pieceIndex] : null;
+            RectTransform previewRect = previewPiece != null ? previewPiece.rectTransform : null;
+            if (piece == null || previewRect == null || pieceIndex >= pieceRects.Length || pieceRects[pieceIndex] == null)
             {
                 continue;
             }
 
             float scale = GetPieceScale(definition, pieceIndex, movementAmount, expandScale);
-            pieceRect.anchoredPosition = GetPiecePosition(definition, pieceIndex, movementAmount, scale);
+            previewRect.anchoredPosition = GetPiecePosition(definition, pieceIndex, movementAmount, scale);
+            previewRect.localRotation = pieceRects[pieceIndex].localRotation;
+            previewPiece.sprite = piece.sprite;
+            previewPiece.material = piece.material;
+            previewPiece.type = piece.type;
+            previewPiece.preserveAspect = piece.preserveAspect;
+            if (definition != null && definition.overridePieceSize)
+            {
+                bool horizontal = baseSizes[pieceIndex].x > baseSizes[pieceIndex].y;
+                previewRect.sizeDelta = horizontal
+                    ? new Vector2(definition.pieceLength, definition.pieceThickness)
+                    : new Vector2(definition.pieceThickness, definition.pieceLength);
+            }
+            else if (definition != null && definition.pieceModes != null && pieceIndex < definition.pieceModes.Length && definition.pieceModes[pieceIndex] == CrosshairPieceMode.Contract)
+            {
+                float contractScale = Mathf.Lerp(1f, 0.35f, movementAmount);
+                bool horizontal = baseSizes[pieceIndex].x > baseSizes[pieceIndex].y;
+                previewRect.sizeDelta = horizontal
+                    ? new Vector2(baseSizes[pieceIndex].x * contractScale, baseSizes[pieceIndex].y)
+                    : new Vector2(baseSizes[pieceIndex].x, baseSizes[pieceIndex].y * contractScale);
+            }
+
+            Color previewColor = definition != null ? definition.defaultColor : defaultColor;
+            if (ShouldFadeWhenMoving(definition, pieceIndex))
+            {
+                previewColor.a *= movementFade;
+            }
+            previewPiece.color = previewColor;
         }
 
-        UpdateEditorPreview();
+        editorPreviewRoot.gameObject.SetActive(true);
+    }
+
+    private void EnsureEditorPreviewPieces(Image[] sourcePieces)
+    {
+        if (editorPreviewRoot == null)
+        {
+            GameObject rootObject = new GameObject("Crosshair Editor Preview", typeof(RectTransform));
+            rootObject.hideFlags = HideFlags.HideAndDontSave;
+            editorPreviewRoot = rootObject.GetComponent<RectTransform>();
+            editorPreviewRoot.SetParent(transform, false);
+            editorPreviewRoot.anchorMin = new Vector2(0.5f, 0.5f);
+            editorPreviewRoot.anchorMax = new Vector2(0.5f, 0.5f);
+            editorPreviewRoot.pivot = new Vector2(0.5f, 0.5f);
+            editorPreviewRoot.anchoredPosition = Vector2.zero;
+            editorPreviewRoot.localRotation = Quaternion.identity;
+        }
+
+        bool samePieces = editorPreviewPieces != null
+            && editorPreviewPieces.Length == sourcePieces.Length
+            && editorPreviewSources.Length == sourcePieces.Length;
+        if (samePieces)
+        {
+            for (int index = 0; index < sourcePieces.Length; index++)
+            {
+                if (editorPreviewSources[index] != sourcePieces[index])
+                {
+                    samePieces = false;
+                    break;
+                }
+            }
+        }
+
+        if (samePieces)
+        {
+            return;
+        }
+
+        ClearEditorPreviewPieces();
+        editorPreviewPieces = new Image[sourcePieces.Length];
+        editorPreviewSources = new Image[sourcePieces.Length];
+        for (int index = 0; index < sourcePieces.Length; index++)
+        {
+            if (sourcePieces[index] == null)
+            {
+                continue;
+            }
+
+            Image copy = Instantiate(sourcePieces[index], editorPreviewRoot, false);
+            copy.gameObject.hideFlags = HideFlags.HideAndDontSave;
+            copy.name = $"{sourcePieces[index].name} Preview";
+            copy.raycastTarget = false;
+            RectTransform rect = copy.rectTransform;
+            rect.anchorMin = new Vector2(0.5f, 0.5f);
+            rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            editorPreviewPieces[index] = copy;
+            editorPreviewSources[index] = sourcePieces[index];
+        }
+    }
+
+    private void ClearEditorPreviewPieces()
+    {
+        if (editorPreviewRoot != null)
+        {
+            for (int index = editorPreviewRoot.childCount - 1; index >= 0; index--)
+            {
+                DestroyImmediate(editorPreviewRoot.GetChild(index).gameObject);
+            }
+        }
+
+        editorPreviewPieces = new Image[0];
+        editorPreviewSources = new Image[0];
+    }
+
+    private void DestroyEditorPreview()
+    {
+        if (editorPreviewRoot != null)
+        {
+            if (Application.isPlaying)
+                Destroy(editorPreviewRoot.gameObject);
+            else
+                DestroyImmediate(editorPreviewRoot.gameObject);
+            editorPreviewRoot = null;
+        }
+
+        editorPreviewPieces = new Image[0];
+        editorPreviewSources = new Image[0];
     }
 
     private static void SetPieceAlpha(Image piece, float alpha)

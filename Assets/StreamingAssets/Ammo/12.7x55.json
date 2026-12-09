@@ -8,5 +8,6 @@
   "recoil": 14,
   "penetration": 28,
   "vpamLevel": "PM4",
-  "penetrationRangeMeters": "0-100"
+  "penetrationRangeMeters": "0-100",
+  "gravityMultiplier": 1
 }

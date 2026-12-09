@@ -2,12 +2,94 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
 
 public sealed partial class ShootingTarget
 {
+    private string GetDefinitionObjectName()
+    {
+        return string.IsNullOrWhiteSpace(prefabDefinitionName) ? gameObject.name : prefabDefinitionName;
+    }
+
+#if UNITY_EDITOR
+    private void OnValidate()
+    {
+        GameObject prefabRoot = PrefabUtility.GetNearestPrefabInstanceRoot(gameObject);
+        GameObject prefabAsset = prefabRoot != null
+            ? PrefabUtility.GetCorrespondingObjectFromSource(prefabRoot)
+            : null;
+
+        if (prefabAsset == null && PrefabUtility.IsPartOfPrefabAsset(gameObject))
+        {
+            prefabAsset = PrefabUtility.GetOutermostPrefabInstanceRoot(gameObject);
+            if (prefabAsset == null)
+            {
+                prefabAsset = gameObject.transform.root.gameObject;
+            }
+        }
+
+        if (prefabAsset != null)
+        {
+            prefabDefinitionName = prefabAsset.name;
+        }
+    }
+#endif
+
+    private static string GetDefinitionIdFromObjectName(string objectName)
+    {
+        if (string.IsNullOrWhiteSpace(objectName))
+        {
+            return "target";
+        }
+
+        string name = objectName.Trim();
+        const string cloneSuffix = "(Clone)";
+        if (name.EndsWith(cloneSuffix, StringComparison.OrdinalIgnoreCase))
+        {
+            name = name.Substring(0, name.Length - cloneSuffix.Length).TrimEnd();
+        }
+
+        System.Text.StringBuilder id = new System.Text.StringBuilder(name.Length);
+        bool previousWasSeparator = true;
+        foreach (char character in name)
+        {
+            if (char.IsLetterOrDigit(character))
+            {
+                id.Append(char.ToLowerInvariant(character));
+                previousWasSeparator = false;
+            }
+            else if (!previousWasSeparator)
+            {
+                id.Append('_');
+                previousWasSeparator = true;
+            }
+        }
+
+        if (id.Length > 0 && id[id.Length - 1] == '_')
+        {
+            id.Length--;
+        }
+
+        return id.Length > 0 ? id.ToString() : "target";
+    }
+
+    private static string GetDefinitionPath(string objectName)
+    {
+        return Path.Combine(Application.streamingAssetsPath, "Targets", GetDefinitionIdFromObjectName(objectName) + ".json");
+    }
+
+    private static bool HasDefinitionForObjectName(string objectName)
+    {
+        return File.Exists(GetDefinitionPath(objectName));
+    }
+
     private DamageableDefinition LoadDefinition()
     {
-        string jsonPath = Path.Combine(Application.streamingAssetsPath, "Targets", $"{targetId}.json");
+        string definitionObjectName = GetDefinitionObjectName();
+        string definitionId = GetDefinitionIdFromObjectName(definitionObjectName);
+        string jsonPath = GetDefinitionPath(definitionObjectName);
         if (File.Exists(jsonPath))
         {
             try
@@ -33,11 +115,11 @@ public sealed partial class ShootingTarget
             }
         }
 
-        Debug.LogError($"No valid shooting target definition found for '{targetId}'.", this);
+        Debug.LogError($"No valid target definition found for object '{gameObject.name}' at '{jsonPath}'.", this);
         return new DamageableDefinition
         {
-            id = targetId,
-            displayName = targetId,
+            id = definitionId,
+            displayName = gameObject.name,
             totalHealth = 0f,
             parts = Array.Empty<DamageablePartDefinition>()
         };
@@ -57,7 +139,9 @@ public sealed partial class ShootingTarget
             TargetPartState part = new TargetPartState
             {
                 Definition = partDefinition,
-                CurrentHealth = partDefinition.takesDamage ? Mathf.Max(0f, partDefinition.health) : 0f
+                CurrentHealth = partDefinition.takesDamage || partDefinition.armorOnly
+                    ? Mathf.Max(0f, partDefinition.health)
+                    : 0f
             };
             parts.Add(part);
             partsById[Normalize(partDefinition.id)] = part;
@@ -66,6 +150,7 @@ public sealed partial class ShootingTarget
                 if (collider != null && MatchesPart(collider.name, partDefinition))
                 {
                     colliderParts[collider] = part;
+                    part.Colliders.Add(collider);
                     AddRenderers(collider, part);
                 }
             }
