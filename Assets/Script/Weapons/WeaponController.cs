@@ -504,6 +504,20 @@ public sealed class WeaponController : MonoBehaviour
         return cameraRay.origin + cameraRay.direction * shotDistance;
     }
 
+    public bool TryGetObstructedMuzzleAimPoint(out Vector3 aimPoint)
+    {
+        Transform shotOrigin = muzzle != null ? muzzle : transform;
+        Ray muzzleRay = new Ray(shotOrigin.position, shotOrigin.forward);
+        if (TryGetFirstValidHit(muzzleRay, out RaycastHit hit))
+        {
+            aimPoint = hit.point;
+            return true;
+        }
+
+        aimPoint = default;
+        return false;
+    }
+
     private void UpdateAimRecoil()
     {
         aimRecoilPitchTarget = Mathf.MoveTowards(aimRecoilPitchTarget, 0f, aimRecoilRecoverySpeed * Time.deltaTime);

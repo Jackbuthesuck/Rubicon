@@ -43,6 +43,7 @@ public sealed partial class CrosshairWidget : MonoBehaviour
     private RectTransform crosshairRect;
     private Vector2 baseCrosshairPosition;
     private Vector2 currentRecoilAimOffset;
+    private Vector2 obstructionAimOffset;
 
     private readonly System.Collections.Generic.Dictionary<RectTransform, Vector2> editorBaselinePositions = new System.Collections.Generic.Dictionary<RectTransform, Vector2>();
     private readonly System.Collections.Generic.Dictionary<RectTransform, Vector2> editorBaselineSizes = new System.Collections.Generic.Dictionary<RectTransform, Vector2>();
@@ -103,8 +104,33 @@ public sealed partial class CrosshairWidget : MonoBehaviour
             1f - Mathf.Exp(-18f * Time.unscaledDeltaTime));
         if (crosshairRect != null)
         {
-            crosshairRect.anchoredPosition = baseCrosshairPosition + currentRecoilAimOffset;
+            crosshairRect.anchoredPosition = baseCrosshairPosition + currentRecoilAimOffset + obstructionAimOffset;
         }
+    }
+
+    public void SetObstructionAimPoint(Vector3 worldPoint, Camera worldCamera, bool hasObstruction)
+    {
+        obstructionAimOffset = Vector2.zero;
+        if (!hasObstruction || crosshairRect == null || worldCamera == null)
+        {
+            if (crosshairRect != null)
+                crosshairRect.anchoredPosition = baseCrosshairPosition + currentRecoilAimOffset;
+            return;
+        }
+
+        Vector3 screenPoint = worldCamera.WorldToScreenPoint(worldPoint);
+        if (screenPoint.z <= 0f)
+            return;
+
+        RectTransform parentRect = crosshairRect.parent as RectTransform;
+        Canvas canvas = crosshairRect.GetComponentInParent<Canvas>();
+        Camera eventCamera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay
+            ? canvas.worldCamera
+            : null;
+        if (parentRect != null && RectTransformUtility.ScreenPointToLocalPointInRectangle(parentRect, screenPoint, eventCamera, out Vector2 localPoint))
+            obstructionAimOffset = localPoint - baseCrosshairPosition;
+
+        crosshairRect.anchoredPosition = baseCrosshairPosition + currentRecoilAimOffset + obstructionAimOffset;
     }
 
     public void SetAimState(bool isAiming, Vector3 localVelocity, float maximumSpeed, WeaponCategory category = WeaponCategory.HG, bool isUnavailable = false, bool isAimAssistActive = false, float chamberPressure = 0f, float lookHorizontal = 0f, float moveInputHorizontal = 0f)

@@ -1,11 +1,11 @@
 <!-- Auto generated alongside 'Assembly-CSharp.gen.csproj'. Do not edit. -->
 <Project>
   <ItemGroup>
-    <Analyzer Include="$(SolutionDir)Library/PackageCache/com.unity.ai.inference@9a123aee5df7/Runtime/Core/SourceGenerator/SourceGenerators.dll" />
     <Analyzer Include="$(SolutionDir)Library/PackageCache/com.unity.dt.app-ui@67d6edc007fe/Runtime/MVVM/SourceGenerators/netstandard2.0/MVVMSourceGenerators.dll" />
     <Analyzer Include="$(SolutionDir)Library/PackageCache/com.unity.dt.app-ui@67d6edc007fe/Runtime/SourceGenerators/netstandard2.0/EnumToLowerCase.dll" />
     <Analyzer Include="$(SolutionDir)Library/PackageCache/com.unity.dt.app-ui@67d6edc007fe/Runtime/SourceGenerators/netstandard2.0/UxmlCloneTreeGenerator.dll" />
     <Analyzer Include="$(SolutionDir)Library/PackageCache/com.unity.dt.app-ui@67d6edc007fe/Runtime/SourceGenerators/netstandard2.0/VisualDocGenerator.dll" />
     <Analyzer Include="$(SolutionDir)Library/PackageCache/com.unity.pipeline@c0af79690db1/Runtime/Analyzers/IlInterpreterAnalyzer.dll" />
+    <Analyzer Include="$(SolutionDir)Packages/com.unity.ai.inference/Runtime/Core/SourceGenerator/SourceGenerators.dll" />
   </ItemGroup>
 </Project>

@@ -105,6 +105,14 @@ public sealed class HUD : MonoBehaviour
             float lookHorizontal = cameraController != null ? cameraController.LookHorizontalForCrosshair : 0f;
             crosshair.SetAimState(player.IsAiming, player.LocalPlanarVelocity, player.MovementSpeed, category, aimBlocked, false, chamberPressure, lookHorizontal, player.MoveInputHorizontal);
             crosshair.SetAimRecoilOffset(weaponController != null ? weaponController.AimRecoilOffset : Vector2.zero);
+            Vector3 muzzleImpactPoint = Vector3.zero;
+            bool muzzleObstructed = player.IsAiming
+                && weaponController != null
+                && weaponController.TryGetObstructedMuzzleAimPoint(out muzzleImpactPoint);
+            crosshair.SetObstructionAimPoint(
+                muzzleObstructed ? muzzleImpactPoint : Vector3.zero,
+                Camera.main,
+                muzzleObstructed);
         }
 
         float targetHudRoll = player != null && player.IsAiming && crosshair != null

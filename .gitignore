@@ -118,3 +118,10 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Local Unity 7 compiler hotfix package copies. Keep these machine-local rather
+# than committing thousands of upstream package files; the registry dependencies
+# remain declared in Packages/manifest.json.
+/Packages/com.unity.ai.assistant/
+/Packages/com.unity.ai.inference/
+/Packages/com.unity.visualscripting/
